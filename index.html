@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Պրոբացիայի ծառայություն — Ամփոփ համեմատական ցուցանիշներ 2020–2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1B3A4B;
+      --secondary: #0D7377;
+      --accent: #14A3C7;
+      --light: #E8F4F8;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --muted: #64748B;
+      --success: #059669;
+      --warning: #D97706;
+      --danger: #DC2626;
+      --border: #E2E8F0;
+      --shadow: 0 4px 20px rgba(27, 58, 75, 0.08);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans Armenian', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--primary);
+      line-height: 1.6;
+      scroll-behavior: smooth;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--primary);
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+    nav .logo {
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+    }
+    nav .logo span { color: var(--accent); }
+    nav ul {
+      display: flex;
+      gap: 0.25rem;
+      list-style: none;
+      overflow-x: auto;
+    }
+    nav a {
+      color: #A0C4D0;
+      text-decoration: none;
+      font-size: 0.8rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    nav a:hover, nav a.active {
+      background: rgba(20, 163, 199, 0.2);
+      color: #fff;
+    }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, #0D4A5A 100%);
+      color: #fff;
+      padding: 4rem 1.5rem 3.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 60%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(20,163,199,0.15) 0%, transparent 70%);
+    }
+    .hero h1 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      position: relative;
+    }
+    .hero p {
+      font-size: 1.05rem;
+      color: #A0C4D0;
+      max-width: 600px;
+      margin: 0 auto 1.5rem;
+      position: relative;
+    }
+    .hero .badge {
+      display: inline-block;
+      background: rgba(20,163,199,0.25);
+      color: var(--accent);
+      padding: 0.35rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      position: relative;
+    }
+
+    /* LAYOUT */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+    section {
+      padding: 3rem 0;
+    }
+    section h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    section h2 .num {
+      background: var(--secondary);
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    /* KPI CARDS */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .kpi-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.2rem;
+      box-shadow: var(--shadow);
+      border-top: 3px solid var(--secondary);
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: default;
+    }
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 28px rgba(27, 58, 75, 0.12);
+    }
+    .kpi-card .value {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+    .kpi-card .label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0.35rem 0 0.5rem;
+    }
+    .kpi-card .change {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--success);
+    }
+
+    /* CHART CARDS */
+    .chart-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+    .chart-card h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--primary);
+    }
+    .chart-wrap {
+      position: relative;
+      height: 320px;
+    }
+    .chart-wrap.tall { height: 380px; }
+
+    /* TWO COL */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 768px) {
+      .two-col { grid-template-columns: 1fr; }
+      nav ul { display: none; }
+    }
+
+    /* INSIGHT BOXES */
+    .insight {
+      background: var(--light);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .insight.green { background: #ECFDF5; }
+    .insight.amber { background: #FEF3C7; }
+    .insight.red { background: #FEF2F2; }
+    .insight .title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--secondary);
+      margin-bottom: 0.3rem;
+    }
+    .insight.amber .title { color: var(--warning); }
+    .insight.red .title { color: var(--danger); }
+    .insight .big {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .insight p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    /* TABLE */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      background: var(--card);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th {
+      background: var(--primary);
+      color: #fff;
+      padding: 0.85rem 1rem;
+      text-align: center;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    td {
+      padding: 0.7rem 1rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    tr:nth-child(even) td { background: #F1F5F9; }
+    tr:hover td { background: var(--light); }
+    td:first-child { text-align: left; font-weight: 500; }
+    .pos { color: var(--success); font-weight: 600; }
+
+    /* CONCLUSIONS */
+    .concl-item {
+      display: flex;
+      gap: 1rem;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--secondary);
+    }
+    .concl-item .num {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--secondary);
+      min-width: 36px;
+    }
+    .concl-item h4 {
+      font-size: 1rem;
+      margin-bottom: 0.3rem;
+    }
+    .concl-item p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--primary);
+      color: #A0C4D0;
+      text-align: center;
+      padding: 2rem 1.5rem;
+      font-size: 0.85rem;
+    }
+    footer strong { color: #fff; }
+
+    /* TOGGLE CHIPS */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .chip {
+      padding: 0.35rem 0.9rem;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      color: var(--muted);
+    }
+    .chip.active, .chip:hover {
+      background: var(--secondary);
+      color: #fff;
+      border-color: var(--secondary);
+    }
+
+    /* ANIM */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate { animation: fadeUp 0.5s ease forwards; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">ՊՐՈԲԱՑԻԱՅԻ <span>ԾԱՌԱՅՈՒԹՅՈՒՆ</span></div>
+  <ul>
+    <li><a href="#kpi">Ցուցանիշներ</a></li>
+    <li><a href="#total">Դինամիկա</a></li>
+    <li><a href="#punish">Պատիժներ</a></li>
+    <li><a href="#superv">Վերահսկողություն</a></li>
+    <li><a href="#alt">Այլընտրանք</a></li>
+    <li><a href="#reports">Զեկույցներ</a></li>
+    <li><a href="#money">Տուգանքներ</a></li>
+    <li><a href="#table">Աղյուսակ</a></li>
+    <li><a href="#concl">Եզրակացություններ</a></li>
+  </ul>
+</nav>
+
+<header class="hero">
+  <div class="badge">Հուլիս 2026</div>
+  <h1>Ամփոփ համեմատական ցուցանիշներ</h1>
+  <p>Պրոբացիայի ծառայության կողմից 2020–2026 թթ. առաջին կիսամյակների ընթացքում կատարված աշխատանքների վերլուծություն</p>
+</header>
+
+<!-- KPI -->
+<section id="kpi">
+  <div class="container">
+    <h2><span class="num">1</span> Հիմնական ցուցանիշներ — 2026 թ. 1-ին կիսամյակ</h2>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="value">21 239</div>
+        <div class="label">Ընդհանուր վարույթներ և զեկույցներ</div>
+        <div class="change">+29.7% vs 2025 Հ1</div>
+      </div>
+      <div class="kpi-card">
+        <div class="value">13 795</div>
+        <div class="label">Պատիժներ ընդհանուր</div>
+        <div class="change">+30.5% vs 2025 Հ1</div>
+      </div>
+      <div class="kpi-card">
+        <div class="value">4 157</div>
+        <div class="label">Վերահսկողություններ</div>
+        <div class="change">+24.8% vs 2025 Հ1</div>
+      </div>
+      <div class="kpi-card">
+        <div class="value">3 287</div>
+        <div class="label">Այլընտրանքային խափանման միջոցներ</div>
+        <div class="change">+32.9% vs 2025 Հ1</div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="insight green">
+        <div class="title">Ամենաարագ աճող</div>
+        <div class="big">Ազատության սահմանափակում</div>
+        <p>+70.1% (187 → 318) &nbsp;|&nbsp; Դաստիարակչական միջոցներ՝ +104%</p>
+      </div>
+      <div class="insight amber">
+        <div class="title">Տուգանքներ</div>
+        <div class="big">1.08 մլրդ դրամ</div>
+        <p>Գանձված 2026 Հ1 &nbsp;|&nbsp; Գանձման ենթակա՝ 5.4 մլրդ (+39%)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOTAL TREND -->
+<section id="total" style="background:#fff">
+  <div class="container">
+    <h2><span class="num">2</span> Ընդհանուր վարույթների դինամիկա</h2>
+    <div class="chart-card">
+      <div class="chart-wrap"><canvas id="chartTotal"></canvas></div>
+    </div>
+    <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr)">
+      <div class="insight">
+        <div class="title">Աճ 2020→2026</div>
+        <div class="big">4.6×</div>
+        <p>4661-ից մինչև 21 239</p>
+      </div>
+      <div class="insight green">
+        <div class="title">2025→2026</div>
+        <div class="big">+4 861</div>
+        <p>+29.7% աճ մեկ կիսամյակում</p>
+      </div>
+      <div class="insight amber">
+        <div class="title">Ամենամեծ թռիչք</div>
+        <div class="big">2023→2024</div>
+        <p>8902 → 15 525 (+74%)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PUNISHMENTS -->
+<section id="punish">
+  <div class="container">
+    <h2><span class="num">3</span> Պատիժներ</h2>
+    <div class="two-col">
+      <div class="chart-card">
+        <h3>Կառուցվածք — 2026 Հ1</h3>
+        <div class="chart-wrap"><canvas id="chartPunishPie"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Դինամիկա ըստ տեսակների</h3>
+        <div class="chips" id="punishChips">
+          <button class="chip active" data-series="all">Բոլորը</button>
+          <button class="chip" data-series="fine">Տուգանք</button>
+          <button class="chip" data-series="public">Հանրային</button>
+          <button class="chip" data-series="restrict">Սահմանափակում</button>
+        </div>
+        <div class="chart-wrap"><canvas id="chartPunishLine"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SUPERVISION -->
+<section id="superv" style="background:#fff">
+  <div class="container">
+    <h2><span class="num">4</span> Վերահսկողություններ</h2>
+    <div class="two-col">
+      <div class="chart-card">
+        <h3>Ընդհանուր դինամիկա</h3>
+        <div class="chart-wrap"><canvas id="chartSuperv"></canvas></div>
+      </div>
+      <div>
+        <div class="chart-card" style="margin-bottom:1rem">
+          <h3>2026 Հ1 կառուցվածք</h3>
+          <div class="chart-wrap" style="height:260px"><canvas id="chartSupervPie"></canvas></div>
+        </div>
+        <div class="insight green">
+          <div class="title">Ամենաարագ աճ</div>
+          <div class="big">Դաստիարակչական միջոցներ +104%</div>
+          <p>23 → 47 &nbsp;|&nbsp; Պատժի հետաձգում՝ +75%</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ALTERNATIVE -->
+<section id="alt">
+  <div class="container">
+    <h2><span class="num">5</span> Այլընտրանքային խափանման միջոցներ</h2>
+    <div class="chart-card">
+      <div class="chart-wrap tall"><canvas id="chartAlt"></canvas></div>
+    </div>
+    <div class="two-col">
+      <div class="insight green">
+        <div class="title">Վարչական վերահսկողություն</div>
+        <div class="big">+72.1%</div>
+        <p>1114 → 1917 (2025→2026 Հ1)</p>
+      </div>
+      <div class="insight amber">
+        <div class="title">Տնային կալանք</div>
+        <div class="big">+0.7%</div>
+        <p>1360 → 1370 — կայուն մակարդակ</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REPORTS -->
+<section id="reports" style="background:#fff">
+  <div class="container">
+    <h2><span class="num">6</span> Կազմված զեկույցներ</h2>
+    <div class="two-col">
+      <div class="chart-card">
+        <h3>Ընդհանուր դինամիկա</h3>
+        <div class="chart-wrap"><canvas id="chartReports"></canvas></div>
+      </div>
+      <div>
+        <div class="insight green" style="margin-bottom:1rem">
+          <div class="title">Դրական եզրակացություն</div>
+          <div class="big">54 <span style="font-size:1rem;color:var(--muted)">(-12.9%)</span></div>
+          <p>Նախորդ կիսամյակ՝ 62</p>
+        </div>
+        <div class="insight red" style="margin-bottom:1rem">
+          <div class="title">Բացասական եզրակացություն</div>
+          <div class="big">527 <span style="font-size:1rem;color:var(--muted)">(+51.9%)</span></div>
+          <p>Նախորդ կիսամյակ՝ 347</p>
+        </div>
+        <div class="insight">
+          <div class="title">Ընդհանուր աճ</div>
+          <div class="big">+67.5%</div>
+          <p>409 → 685 զեկույց</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MONEY -->
+<section id="money">
+  <div class="container">
+    <h2><span class="num">7</span> Տուգանքների գումարներ (դրամ)</h2>
+    <div class="kpi-grid">
+      <div class="kpi-card" style="border-top-color:var(--secondary)">
+        <div class="value">5.40 մլրդ</div>
+        <div class="label">Գանձման ենթակա</div>
+        <div class="change">+39.0% vs 2025 Հ1</div>
+      </div>
+      <div class="kpi-card" style="border-top-color:var(--success)">
+        <div class="value">1.08 մլրդ</div>
+        <div class="label">Գանձված</div>
+        <div class="change">+6.6% vs 2025 Հ1</div>
+      </div>
+      <div class="kpi-card" style="border-top-color:var(--warning)">
+        <div class="value">0.36 մլրդ</div>
+        <div class="label">Դադարեցված</div>
+        <div class="change" style="color:var(--warning)">+800% vs 2025 Հ1</div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3>Գանձված գումարներ (մլն դրամ)</h3>
+      <div class="chart-wrap"><canvas id="chartMoney"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- TABLE -->
+<section id="table" style="background:#fff">
+  <div class="container">
+    <h2><span class="num">8</span> Համեմատական ամփոփ աղյուսակ — 2025 Հ1 vs 2026 Հ1</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ցուցանիշ</th>
+            <th>2025 Հ1</th>
+            <th>2026 Հ1</th>
+            <th>Տարբերություն</th>
+            <th>Աճ %</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Ընդհանուր վարույթներ</td><td>16 378</td><td>21 239</td><td class="pos">+4 861</td><td class="pos">+29.7%</td></tr>
+          <tr><td>Պատիժներ</td><td>10 573</td><td>13 795</td><td class="pos">+3 222</td><td class="pos">+30.5%</td></tr>
+          <tr><td>&nbsp;&nbsp;• Տուգանք</td><td>8 935</td><td>11 461</td><td class="pos">+2 526</td><td class="pos">+28.3%</td></tr>
+          <tr><td>&nbsp;&nbsp;• Հանրային աշխատանք</td><td>1 164</td><td>1 706</td><td class="pos">+542</td><td class="pos">+46.6%</td></tr>
+          <tr><td>&nbsp;&nbsp;• Ազատ. սահմանափակում</td><td>187</td><td>318</td><td class="pos">+131</td><td class="pos">+70.1%</td></tr>
+          <tr><td>&nbsp;&nbsp;• Պաշտոն զբաղ. իրավ.</td><td>232</td><td>237</td><td class="pos">+5</td><td class="pos">+2.2%</td></tr>
+          <tr><td>&nbsp;&nbsp;• Վտարում</td><td>55</td><td>73</td><td class="pos">+18</td><td class="pos">+32.7%</td></tr>
+          <tr><td>Վերահսկողություններ</td><td>3 331</td><td>4 157</td><td class="pos">+826</td><td class="pos">+24.8%</td></tr>
+          <tr><td>Այլընտրանքային միջոցներ</td><td>2 474</td><td>3 287</td><td class="pos">+813</td><td class="pos">+32.9%</td></tr>
+          <tr><td>&nbsp;&nbsp;• Տնային կալանք</td><td>1 360</td><td>1 370</td><td class="pos">+10</td><td class="pos">+0.7%</td></tr>
+          <tr><td>&nbsp;&nbsp;• Վարչական վերահսկողություն</td><td>1 114</td><td>1 917</td><td class="pos">+803</td><td class="pos">+72.1%</td></tr>
+          <tr><td>Զեկույցներ</td><td>409</td><td>685</td><td class="pos">+276</td><td class="pos">+67.5%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSIONS -->
+<section id="concl">
+  <div class="container">
+    <h2><span class="num">9</span> Հիմնական եզրակացություններ</h2>
+    <div class="concl-item">
+      <div class="num">01</div>
+      <div>
+        <h4>Կայուն աճ բոլոր ուղղություններով</h4>
+        <p>2026 թ. 1-ին կիսամյակում ընդհանուր վարույթների թիվն աճել է 29.7%-ով՝ հասնելով 21 239-ի։ Պատիժների, վերահսկողությունների և այլընտրանքային միջոցների ծավալները աճել են 25–33%-ով։</p>
+      </div>
+    </div>
+    <div class="concl-item">
+      <div class="num">02</div>
+      <div>
+        <h4>Տուգանքը մնում է գերակշռող պատիժ</h4>
+        <p>Տուգանքները կազմում են պատիժների 83%-ը։ Գանձման ենթակա գումարը հասել է 5.4 մլրդ դրամի (+39%), սակայն գանձման տեմպը աճել է միայն 6.6%-ով։</p>
+      </div>
+    </div>
+    <div class="concl-item">
+      <div class="num">03</div>
+      <div>
+        <h4>Այլընտրանքային միջոցների արագ ընդլայնում</h4>
+        <p>Վարչական վերահսկողությունը աճել է 72%-ով, ազատության սահմանափակումը՝ 70%-ով։ Սա վկայում է ոչ ազատազրկման միջոցների ակտիվ կիրառման մասին։</p>
+      </div>
+    </div>
+    <div class="concl-item">
+      <div class="num">04</div>
+      <div>
+        <h4>Զեկույցների որակի փոփոխություն</h4>
+        <p>Զեկույցների ընդհանուր թիվն աճել է 67.5%-ով, սակայն բացասական եզրակացությունների մասնաբաժինը զգալիորեն մեծացել է (+52%)։</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <strong>Պրոբացիայի ծառայություն</strong><br />
+  Տվյալների աղբյուր՝ պաշտոնական վիճակագրություն · 2020–2026 թթ. առաջին կիսամյակներ
+</footer>
+
+<script>
+  // Shared colors
+  const C = {
+    secondary: '#0D7377',
+    accent: '#14A3C7',
+    teal: '#0D9488',
+    amber: '#F59E0B',
+    red: '#EF4444',
+    purple: '#8B5CF6',
+    muted: '#64748B',
+  };
+
+  Chart.defaults.font.family = "'Noto Sans Armenian', system-ui, sans-serif";
+  Chart.defaults.color = C.muted;
+  Chart.defaults.plugins.legend.labels.usePointStyle = true;
+
+  const years = ['2020','2021','2022','2023','2024','2025 Հ1','2026 Հ1'];
+  const yearsShort = ['2023','2024','2025 Հ1','2026 Հ1'];
+
+  // 1. Total
+  new Chart(document.getElementById('chartTotal'), {
+    type: 'bar',
+    data: {
+      labels: years,
+      datasets: [{
+        label: 'Քանակ',
+        data: [4661, 5801, 6479, 8902, 15525, 16378, 21239],
+        backgroundColor: C.secondary,
+        borderRadius: 6,
+        maxBarThickness: 48,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#E2E8F0' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // 2. Punish pie
+  new Chart(document.getElementById('chartPunishPie'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Տուգանք','Հանրային աշխատանք','Ազատ. սահմանափակում','Պաշտոն զբաղ. իրավ.','Վտարում'],
+      datasets: [{
+        data: [11461, 1706, 318, 237, 73],
+        backgroundColor: [C.secondary, C.accent, C.teal, C.amber, C.red],
+        borderWidth: 0,
+        hoverOffset: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { padding: 14, font: { size: 11 } } }
+      },
+      cutout: '55%'
+    }
+  });
+
+  // 3. Punish line (interactive)
+  const punishData = {
+    all: [
+      { label: 'Տուգանք', data: [1364,2215,2759,3913,7837,8935,11461], color: C.secondary },
+      { label: 'Հանրային աշխատանք', data: [236,354,417,533,1127,1164,1706], color: C.amber },
+      { label: 'Ազատ. սահմանափակում', data: [0,0,0,6,116,187,318], color: C.red },
+    ],
+    fine: [{ label: 'Տուգանք', data: [1364,2215,2759,3913,7837,8935,11461], color: C.secondary }],
+    public: [{ label: 'Հանրային աշխատանք', data: [236,354,417,533,1127,1164,1706], color: C.amber }],
+    restrict: [{ label: 'Ազատ. սահմանափակում', data: [0,0,0,6,116,187,318], color: C.red }],
+  };
+
+  let punishChart = new Chart(document.getElementById('chartPunishLine'), {
+    type: 'line',
+    data: {
+      labels: years,
+      datasets: punishData.all.map(s => ({
+        label: s.label,
+        data: s.data,
+        borderColor: s.color,
+        backgroundColor: s.color + '22',
+        tension: 0.35,
+        fill: false,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        borderWidth: 2.5,
+      }))
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom' } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#E2E8F0' } },
+        x: { grid: { display: false } }
+      },
+      interaction: { mode: 'index', intersect: false }
+    }
+  });
+
+  document.getElementById('punishChips').addEventListener('click', (e) => {
+    if (!e.target.classList.contains('chip')) return;
+    document.querySelectorAll('#punishChips .chip').forEach(c => c.classList.remove('active'));
+    e.target.classList.add('active');
+    const key = e.target.dataset.series;
+    const series = punishData[key];
+    punishChart.data.datasets = series.map(s => ({
+      label: s.label,
+      data: s.data,
+      borderColor: s.color,
+      backgroundColor: s.color + '22',
+      tension: 0.35,
+      fill: key !== 'all',
+      pointRadius: 4,
+      pointHoverRadius: 6,
+      borderWidth: 2.5,
+    }));
+    punishChart.update();
+  });
+
+  // 4. Supervision bar
+  new Chart(document.getElementById('chartSuperv'), {
+    type: 'bar',
+    data: {
+      labels: years,
+      datasets: [{
+        label: 'Վերահսկողություններ',
+        data: [1611, 2053, 2039, 2515, 3221, 3331, 4157],
+        backgroundColor: C.accent,
+        borderRadius: 6,
+        maxBarThickness: 48,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#E2E8F0' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // Supervision pie
+  new Chart(document.getElementById('chartSupervPie'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Փորձաշրջան','Պայմանական վաղաժամկետ','Հետաձգում','Դաստիարակչական','Արտակարգ'],
+      datasets: [{
+        data: [3761, 320, 28, 47, 1],
+        backgroundColor: [C.secondary, C.teal, C.amber, C.red, C.purple],
+        borderWidth: 0,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { padding: 10, font: { size: 10 } } }
+      },
+      cutout: '50%'
+    }
+  });
+
+  // 5. Alternative
+  new Chart(document.getElementById('chartAlt'), {
+    type: 'bar',
+    data: {
+      labels: yearsShort,
+      datasets: [
+        {
+          label: 'Տնային կալանք',
+          data: [638, 1375, 1360, 1370],
+          backgroundColor: C.secondary,
+          borderRadius: 6,
+          maxBarThickness: 40,
+        },
+        {
+          label: 'Վարչական վերահսկողություն',
+          data: [228, 793, 1114, 1917],
+          backgroundColor: C.amber,
+          borderRadius: 6,
+          maxBarThickness: 40,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom' } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#E2E8F0' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // 6. Reports
+  new Chart(document.getElementById('chartReports'), {
+    type: 'line',
+    data: {
+      labels: years,
+      datasets: [{
+        label: 'Զեկույցներ',
+        data: [1030, 677, 750, 723, 778, 409, 685],
+        borderColor: C.secondary,
+        backgroundColor: C.secondary + '25',
+        tension: 0.35,
+        fill: true,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        borderWidth: 2.5,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#E2E8F0' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // 7. Money
+  new Chart(document.getElementById('chartMoney'), {
+    type: 'bar',
+    data: {
+      labels: years,
+      datasets: [{
+        label: 'Գանձված (մլն դրամ)',
+        data: [129, 116, 426, 578, 1264, 1009, 1075],
+        backgroundColor: C.secondary,
+        borderRadius: 6,
+        maxBarThickness: 48,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#E2E8F0' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // Active nav link on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('nav a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  });
+</script>
+</body>
+</html>
